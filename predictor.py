@@ -82,7 +82,7 @@ def evaluate_model(model, X_test, y_test):
     return y_pred
 
 
-def plot_predictions(y_test, y_pred):
+def plot_predictions(y_test, y_pred, title="Predicted vs Actual House Prices"):
     """Plot predicted vs actual prices."""
     plt.figure(figsize=(10, 6))
     
@@ -96,7 +96,7 @@ def plot_predictions(y_test, y_pred):
     
     plt.xlabel('Actual Price ($100k)')
     plt.ylabel('Predicted Price ($100k)')
-    plt.title('Predicted vs Actual House Prices')
+    plt.title(title)
     plt.grid(True, alpha=0.3)
     
     # Add R² score to plot
@@ -106,6 +106,23 @@ def plot_predictions(y_test, y_pred):
     
     plt.tight_layout()
     plt.show()
+
+
+def train_and_evaluate_model(model, X_train, X_test, y_train, y_test, model_name):
+    """Train and evaluate a regression model."""
+    print(f"\n" + "="*50)
+    print(model_name.upper())
+    print("="*50)
+    
+    # Train model
+    print(f"\nTraining {model_name}...")
+    model.fit(X_train, y_train)
+    print("Model training complete!")
+    
+    # Evaluate
+    y_pred = evaluate_model(model, X_test, y_test)
+    
+    return y_pred
 
 
 def train_ridge_regression(X_train, y_train, alpha=1.0):
