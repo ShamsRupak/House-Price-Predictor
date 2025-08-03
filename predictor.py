@@ -152,6 +152,46 @@ def explore_data(df):
     plt.show()
 
 
+def predict_user_input(model, scaler, feature_names):
+    """Allow user to input features and get price prediction."""
+    print("\n" + "="*50)
+    print("PREDICT CUSTOM HOUSE PRICE")
+    print("="*50)
+    print("\nEnter house features (press Enter to skip for default):")
+    
+    # Default values based on dataset means
+    defaults = {
+        'MedInc': 3.87,
+        'HouseAge': 28.64,
+        'AveRooms': 5.43,
+        'AveBedrms': 1.10,
+        'Population': 3070.66,
+        'AveOccup': 3.07,
+        'Latitude': 35.63,
+        'Longitude': -119.57
+    }
+    
+    user_input = []
+    for feature in feature_names:
+        try:
+            value = input(f"{feature} (default: {defaults[feature]:.2f}): ")
+            if value:
+                user_input.append(float(value))
+            else:
+                user_input.append(defaults[feature])
+        except ValueError:
+            print(f"Invalid input, using default: {defaults[feature]}")
+            user_input.append(defaults[feature])
+    
+    # Scale input and predict
+    user_input = np.array(user_input).reshape(1, -1)
+    user_input_scaled = scaler.transform(user_input)
+    prediction = model.predict(user_input_scaled)[0]
+    
+    print(f"\nPredicted House Price: ${prediction * 100000:,.2f}")
+    return prediction
+
+
 def main():
     """Main execution function."""
     print("🏠 House Price Predictor")
@@ -189,6 +229,11 @@ def main():
     
     # Visualize predictions for Ridge
     plot_predictions(y_test, ridge_pred)
+    
+    # Ask user if they want to predict custom price
+    user_choice = input("\nWould you like to predict a custom house price? (y/n): ")
+    if user_choice.lower() == 'y':
+        predict_user_input(ridge_model, scaler, housing.feature_names)
 
 
 if __name__ == "__main__":
