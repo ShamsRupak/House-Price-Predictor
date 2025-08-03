@@ -5,7 +5,7 @@ Predicts housing prices using machine learning models.
 
 from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split
-from sklearn.linear_model import LinearRegression
+from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.metrics import mean_squared_error, r2_score
 import pandas as pd
 import numpy as np
@@ -107,6 +107,17 @@ def plot_predictions(y_test, y_pred):
     plt.show()
 
 
+def train_ridge_regression(X_train, y_train, alpha=1.0):
+    """Train a Ridge Regression model."""
+    print(f"\nTraining Ridge Regression model (alpha={alpha})...")
+    
+    model = Ridge(alpha=alpha, random_state=42)
+    model.fit(X_train, y_train)
+    
+    print("Model training complete!")
+    return model
+
+
 def main():
     """Main execution function."""
     print("🏠 House Price Predictor")
@@ -118,14 +129,22 @@ def main():
     # Prepare data
     X_train, X_test, y_train, y_test = prepare_data(df)
     
-    # Train model
-    model = train_linear_regression(X_train, y_train)
+    # Train Linear Regression
+    print("\n" + "="*50)
+    print("LINEAR REGRESSION")
+    print("="*50)
+    lr_model = train_linear_regression(X_train, y_train)
+    lr_pred = evaluate_model(lr_model, X_test, y_test)
     
-    # Evaluate model
-    y_pred = evaluate_model(model, X_test, y_test)
+    # Train Ridge Regression
+    print("\n" + "="*50)
+    print("RIDGE REGRESSION")
+    print("="*50)
+    ridge_model = train_ridge_regression(X_train, y_train, alpha=1.0)
+    ridge_pred = evaluate_model(ridge_model, X_test, y_test)
     
-    # Visualize predictions
-    plot_predictions(y_test, y_pred)
+    # Visualize predictions for Ridge
+    plot_predictions(y_test, ridge_pred)
 
 
 if __name__ == "__main__":
