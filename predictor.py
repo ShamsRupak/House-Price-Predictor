@@ -12,6 +12,7 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+import argparse
 
 
 def load_housing_data():
@@ -223,16 +224,32 @@ def predict_user_input(model, scaler, feature_names):
     return prediction
 
 
+def get_args():
+    """Parse command line arguments."""
+    parser = argparse.ArgumentParser(description='House Price Predictor')
+    parser.add_argument('--model', type=str, default='all',
+                        choices=['linear', 'ridge', 'tuned', 'all'],
+                        help='Model to train: linear, ridge, tuned, or all (default: all)')
+    parser.add_argument('--no-viz', action='store_true',
+                        help='Skip visualizations')
+    parser.add_argument('--predict', action='store_true',
+                        help='Enable custom prediction mode')
+    return parser.parse_args()
+
+
 def main():
     """Main execution function."""
+    args = get_args()
+    
     print("🏠 House Price Predictor")
     print("=" * 50)
     
     # Load data
     df, housing = load_housing_data()
     
-    # Explore data
-    explore_data(df)
+    # Explore data if visualizations are enabled
+    if not args.no_viz:
+        explore_data(df)
     
     # Prepare data
     X_train, X_test, y_train, y_test = prepare_data(df)
@@ -244,34 +261,52 @@ def main():
     X_test_scaled = scaler.transform(X_test)
     print("Feature scaling complete!")
     
-    # Train Linear Regression
-    print("\n" + "="*50)
-    print("LINEAR REGRESSION (No Scaling)")
-    print("="*50)
-    lr_model = train_linear_regression(X_train, y_train)
-    lr_pred = evaluate_model(lr_model, X_test, y_test)
+    best_model = None
+    best_pred = None
     
-    # Train Ridge Regression with scaled features
-    print("\n" + "="*50)
-    print("RIDGE REGRESSION (With Scaling)")
-    print("="*50)
-    ridge_model = train_ridge_regression(X_train_scaled, y_train, alpha=1.0)
-    ridge_pred = evaluate_model(ridge_model, X_test_scaled, y_test)
+    # Train selected models
+    if args.model in ['linear', 'all']:
+        print("\n" + "="*50)
+        print("LINEAR REGRESSION (No Scaling)")
+        print("="*50)
+        lr_model = train_linear_regression(X_train, y_train)
+        lr_pred = evaluate_model(lr_model, X_test, y_test)
+        if args.model == 'linear':
+            best_model = lr_model
+            best_pred = lr_pred
     
-    # Tune Ridge with Grid Search
-    print("\n" + "="*50)
-    print("RIDGE REGRESSION WITH GRID SEARCH")
-    print("="*50)
-    tuned_ridge = tune_ridge_with_gridsearch(X_train_scaled, y_train)
-    tuned_pred = evaluate_model(tuned_ridge, X_test_scaled, y_test)
+    if args.model in ['ridge', 'all']:
+        print("\n" + "="*50)
+        print("RIDGE REGRESSION (With Scaling)")
+        print("="*50)
+        ridge_model = train_ridge_regression(X_train_scaled, y_train, alpha=1.0)
+        ridge_pred = evaluate_model(ridge_model, X_test_scaled, y_test)
+        if args.model == 'ridge':
+            best_model = ridge_model
+            best_pred = ridge_pred
     
-    # Visualize predictions for Ridge
-    plot_predictions(y_test, ridge_pred)
+    if args.model in ['tuned', 'all']:
+        print("\n" + "="*50)
+        print("RIDGE REGRESSION WITH GRID SEARCH")
+        print("="*50)
+        tuned_ridge = tune_ridge_with_gridsearch(X_train_scaled, y_train)
+        tuned_pred = evaluate_model(tuned_ridge, X_test_scaled, y_test)
+        if args.model == 'tuned':
+            best_model = tuned_ridge
+            best_pred = tuned_pred
+    
+    # Use the best performing model for visualization
+    if args.model == 'all':
+        best_model = tuned_ridge
+        best_pred = tuned_pred
+    
+    # Visualize predictions if enabled
+    if not args.no_viz and best_pred is not None:
+        plot_predictions(y_test, best_pred)
     
     # Ask user if they want to predict custom price
-    user_choice = input("\nWould you like to predict a custom house price? (y/n): ")
-    if user_choice.lower() == 'y':
-        predict_user_input(ridge_model, scaler, housing.feature_names)
+    if args.predict or (not args.no_viz and input("\nWould you like to predict a custom house price? (y/n): ").lower() == 'y'):
+        predict_user_input(best_model, scaler, housing.feature_names)
 
 
 if __name__ == "__main__":
