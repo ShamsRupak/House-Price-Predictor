@@ -9,6 +9,8 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error, r2_score
 import pandas as pd
 import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
 
 
 def load_housing_data():
@@ -79,6 +81,32 @@ def evaluate_model(model, X_test, y_test):
     return y_pred
 
 
+def plot_predictions(y_test, y_pred):
+    """Plot predicted vs actual prices."""
+    plt.figure(figsize=(10, 6))
+    
+    # Scatter plot
+    plt.scatter(y_test, y_pred, alpha=0.5, edgecolors='k', linewidth=0.5)
+    
+    # Perfect prediction line
+    min_price = min(y_test.min(), y_pred.min())
+    max_price = max(y_test.max(), y_pred.max())
+    plt.plot([min_price, max_price], [min_price, max_price], 'r--', lw=2)
+    
+    plt.xlabel('Actual Price ($100k)')
+    plt.ylabel('Predicted Price ($100k)')
+    plt.title('Predicted vs Actual House Prices')
+    plt.grid(True, alpha=0.3)
+    
+    # Add R² score to plot
+    r2 = r2_score(y_test, y_pred)
+    plt.text(0.05, 0.95, f'R² = {r2:.3f}', transform=plt.gca().transAxes,
+             verticalalignment='top', fontsize=12, bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+    
+    plt.tight_layout()
+    plt.show()
+
+
 def main():
     """Main execution function."""
     print("🏠 House Price Predictor")
@@ -95,6 +123,9 @@ def main():
     
     # Evaluate model
     y_pred = evaluate_model(model, X_test, y_test)
+    
+    # Visualize predictions
+    plot_predictions(y_test, y_pred)
 
 
 if __name__ == "__main__":
