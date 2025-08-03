@@ -118,6 +118,22 @@ def train_ridge_regression(X_train, y_train, alpha=1.0):
     return model
 
 
+def explore_data(df):
+    """Create visualizations for data exploration."""
+    print("\nCreating data exploration visualizations...")
+    
+    # Select key features for visualization
+    features_to_plot = ['MedInc', 'HouseAge', 'AveRooms', 'AveOccup', 'Price']
+    df_subset = df[features_to_plot]
+    
+    # Create scatterplot matrix
+    plt.figure(figsize=(12, 10))
+    pd.plotting.scatter_matrix(df_subset, alpha=0.2, figsize=(12, 10), diagonal='kde')
+    plt.suptitle('Feature Relationships Scatter Matrix', y=0.95)
+    plt.tight_layout()
+    plt.show()
+
+
 def main():
     """Main execution function."""
     print("🏠 House Price Predictor")
@@ -125,6 +141,9 @@ def main():
     
     # Load data
     df, housing = load_housing_data()
+    
+    # Explore data
+    explore_data(df)
     
     # Prepare data
     X_train, X_test, y_train, y_test = prepare_data(df)
