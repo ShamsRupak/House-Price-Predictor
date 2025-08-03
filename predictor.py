@@ -85,26 +85,39 @@ def evaluate_model(model, X_test, y_test):
 
 def plot_predictions(y_test, y_pred, title="Predicted vs Actual House Prices"):
     """Plot predicted vs actual prices."""
-    plt.figure(figsize=(10, 6))
+    plt.style.use('seaborn-v0_8-darkgrid')
+    fig, ax = plt.subplots(figsize=(12, 8))
     
-    # Scatter plot
-    plt.scatter(y_test, y_pred, alpha=0.5, edgecolors='k', linewidth=0.5)
+    # Scatter plot with improved styling
+    scatter = ax.scatter(y_test, y_pred, alpha=0.6, 
+                        c=np.abs(y_test - y_pred), cmap='coolwarm',
+                        edgecolors='black', linewidth=0.5, s=50)
     
     # Perfect prediction line
     min_price = min(y_test.min(), y_pred.min())
     max_price = max(y_test.max(), y_pred.max())
-    plt.plot([min_price, max_price], [min_price, max_price], 'r--', lw=2)
+    ax.plot([min_price, max_price], [min_price, max_price], 
+            'r--', lw=2, label='Perfect Prediction')
     
-    plt.xlabel('Actual Price ($100k)')
-    plt.ylabel('Predicted Price ($100k)')
-    plt.title(title)
-    plt.grid(True, alpha=0.3)
+    # Add colorbar
+    cbar = plt.colorbar(scatter, ax=ax)
+    cbar.set_label('Prediction Error', rotation=270, labelpad=20)
     
-    # Add R² score to plot
+    # Labels and title
+    ax.set_xlabel('Actual Price ($100k)', fontsize=14)
+    ax.set_ylabel('Predicted Price ($100k)', fontsize=14)
+    ax.set_title(title, fontsize=16, fontweight='bold', pad=20)
+    
+    # Add metrics annotation
     r2 = r2_score(y_test, y_pred)
-    plt.text(0.05, 0.95, f'R² = {r2:.3f}', transform=plt.gca().transAxes,
-             verticalalignment='top', fontsize=12, bbox=dict(boxstyle='round', facecolor='wheat', alpha=0.5))
+    rmse = np.sqrt(mean_squared_error(y_test, y_pred))
     
+    textstr = f'R² Score: {r2:.3f}\nRMSE: ${rmse*100000:,.0f}'
+    props = dict(boxstyle='round', facecolor='lightblue', alpha=0.8)
+    ax.text(0.05, 0.95, textstr, transform=ax.transAxes, fontsize=12,
+            verticalalignment='top', bbox=props)
+    
+    ax.legend()
     plt.tight_layout()
     plt.show()
 
