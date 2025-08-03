@@ -7,6 +7,7 @@ from sklearn.datasets import fetch_california_housing
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.preprocessing import StandardScaler
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -148,19 +149,26 @@ def main():
     # Prepare data
     X_train, X_test, y_train, y_test = prepare_data(df)
     
+    # Scale features
+    print("\nScaling features...")
+    scaler = StandardScaler()
+    X_train_scaled = scaler.fit_transform(X_train)
+    X_test_scaled = scaler.transform(X_test)
+    print("Feature scaling complete!")
+    
     # Train Linear Regression
     print("\n" + "="*50)
-    print("LINEAR REGRESSION")
+    print("LINEAR REGRESSION (No Scaling)")
     print("="*50)
     lr_model = train_linear_regression(X_train, y_train)
     lr_pred = evaluate_model(lr_model, X_test, y_test)
     
-    # Train Ridge Regression
+    # Train Ridge Regression with scaled features
     print("\n" + "="*50)
-    print("RIDGE REGRESSION")
+    print("RIDGE REGRESSION (With Scaling)")
     print("="*50)
-    ridge_model = train_ridge_regression(X_train, y_train, alpha=1.0)
-    ridge_pred = evaluate_model(ridge_model, X_test, y_test)
+    ridge_model = train_ridge_regression(X_train_scaled, y_train, alpha=1.0)
+    ridge_pred = evaluate_model(ridge_model, X_test_scaled, y_test)
     
     # Visualize predictions for Ridge
     plot_predictions(y_test, ridge_pred)
