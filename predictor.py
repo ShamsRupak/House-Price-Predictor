@@ -150,6 +150,15 @@ def explore_data(df):
     plt.suptitle('Feature Relationships Scatter Matrix', y=0.95)
     plt.tight_layout()
     plt.show()
+    
+    # Create correlation heatmap
+    plt.figure(figsize=(10, 8))
+    correlation_matrix = df.corr()
+    sns.heatmap(correlation_matrix, annot=True, cmap='coolwarm', center=0,
+                square=True, linewidths=1, cbar_kws={"shrink": 0.8})
+    plt.title('Feature Correlation Heatmap')
+    plt.tight_layout()
+    plt.show()
 
 
 def predict_user_input(model, scaler, feature_names):
