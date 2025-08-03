@@ -4,7 +4,7 @@ Predicts housing prices using machine learning models.
 """
 
 from sklearn.datasets import fetch_california_housing
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import train_test_split, GridSearchCV
 from sklearn.linear_model import LinearRegression, Ridge
 from sklearn.metrics import mean_squared_error, r2_score
 from sklearn.preprocessing import StandardScaler
@@ -161,6 +161,28 @@ def explore_data(df):
     plt.show()
 
 
+def tune_ridge_with_gridsearch(X_train, y_train):
+    """Tune Ridge Regression hyperparameters using Grid Search."""
+    print("\nPerforming Grid Search for optimal alpha...")
+    
+    # Define parameter grid
+    param_grid = {
+        'alpha': [0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+    }
+    
+    # Create Ridge model
+    ridge = Ridge(random_state=42)
+    
+    # Perform grid search
+    grid_search = GridSearchCV(ridge, param_grid, cv=5, scoring='r2', n_jobs=-1)
+    grid_search.fit(X_train, y_train)
+    
+    print(f"Best alpha: {grid_search.best_params_['alpha']}")
+    print(f"Best CV score: {grid_search.best_score_:.4f}")
+    
+    return grid_search.best_estimator_
+
+
 def predict_user_input(model, scaler, feature_names):
     """Allow user to input features and get price prediction."""
     print("\n" + "="*50)
@@ -235,6 +257,13 @@ def main():
     print("="*50)
     ridge_model = train_ridge_regression(X_train_scaled, y_train, alpha=1.0)
     ridge_pred = evaluate_model(ridge_model, X_test_scaled, y_test)
+    
+    # Tune Ridge with Grid Search
+    print("\n" + "="*50)
+    print("RIDGE REGRESSION WITH GRID SEARCH")
+    print("="*50)
+    tuned_ridge = tune_ridge_with_gridsearch(X_train_scaled, y_train)
+    tuned_pred = evaluate_model(tuned_ridge, X_test_scaled, y_test)
     
     # Visualize predictions for Ridge
     plot_predictions(y_test, ridge_pred)
